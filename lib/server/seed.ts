@@ -169,6 +169,9 @@ export const TEST_ACCOUNTS: [name: string, login: string, role: Role, city?: str
   ['Admin teste Cascavel', 'cidade2', 'city', 'cascavel'],
   ['Teste Navalha de Ouro', 'barbearia1', 'shop', 'foz-do-iguacu', 'barbearia-navalha-de-ouro'],
   ['Teste Oeste Clube', 'barbearia2', 'shop', 'cascavel', 'barbearia-oeste-clube'],
+  // Logins simples para demonstração: dono da cidade (Foz) e admin da barbearia.
+  ['Dono da cidade (Foz)', 'cidade', 'city', 'foz-do-iguacu'],
+  ['Admin da barbearia', 'barbearia', 'shop', 'foz-do-iguacu', 'barbearia-navalha-de-ouro'],
 ];
 export const isTestLogin = (email: string) => TEST_ACCOUNTS.some(([, login]) => login === email);
 

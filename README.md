@@ -89,6 +89,8 @@ Contas de teste, todas com a senha **`1234`** (desligue com `TEST_ACCOUNTS=0`):
 | `teste1`, `teste2`, `teste3` | Admin geral |
 | `cidade1` / `cidade2` | Admin de Foz do Iguaçu / Cascavel |
 | `barbearia1` / `barbearia2` | Barbearia Navalha de Ouro (Foz) / Oeste Clube (Cascavel) |
+| `cidade` | Dono da cidade (admin de Foz do Iguaçu) |
+| `barbearia` | Admin da Barbearia Navalha de Ouro (Foz) |
 
 Logins de exemplo criados pelo seed (**troque as senhas**): `admin@cidade10.com` (senha do `ADMIN_PASSWORD`, padrão `cidade10admin`), `foz@cidade10.com` / `foz12345`, `cascavel@cidade10.com` / `cascavel123`, `navalha@cidade10.com` e `oeste@cidade10.com` / `barbearia123`.
 
