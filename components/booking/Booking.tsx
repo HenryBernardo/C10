@@ -85,7 +85,7 @@ export function Booking({ shopId, initialCode }: { shopId: number | null; initia
         )}
       </main>
 
-      <footer className="foot muted small">Agendamento online pelo <Link href="/">Cidade 10</Link> · <Link href="/entrar/barbearia">Área do barbeiro</Link></footer>
+      <footer className="foot muted small">Agendamento online pelo <Link href="/">Cidade 10</Link> · <Link href="/entrar">Área do barbeiro</Link></footer>
     </>
   );
 }

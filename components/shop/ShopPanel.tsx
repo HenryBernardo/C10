@@ -35,7 +35,7 @@ export function ShopPanel() {
   const [version, setVersion] = useState(0);
 
   // Com ?loja= quem está aqui é um admin abrindo a agenda de uma barbearia: entra pela cidade.
-  const loginUrl = useCallback(() => `${loja ? '/entrar/cidade' : '/entrar/barbearia'}?volta=${encodeURIComponent(location.pathname + location.search)}`, [loja]);
+  const loginUrl = useCallback(() => `/entrar?volta=${encodeURIComponent(location.pathname + location.search)}`, []);
   const onError = useErrorHandler(loginUrl);
 
   const reloadBase = useCallback(async () => {
@@ -110,7 +110,7 @@ export function ShopPanel() {
             <button className="btn ghost sm block" onClick={copyLink}>Copiar link para clientes</button>
             <button className="btn ghost sm block" onClick={async () => {
               await api('/api/auth/logout', { method: 'POST' });
-              location.href = loja ? '/entrar/cidade' : '/entrar/barbearia';
+              location.href = '/entrar';
             }}>Sair</button>
             <div className="small muted" style={{ padding: '4px 6px' }}>{context.user.name} · {context.user.role_label}</div>
           </div>

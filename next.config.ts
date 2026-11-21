@@ -27,9 +27,13 @@ const nextConfig: NextConfig = {
   experimental: {
     globalNotFound: true,
   },
-  // Com uma cidade só, quem entra no site vai direto para ela.
   async redirects() {
-    return ONLY_CITY ? [{ source: '/', destination: `/${ONLY_CITY}`, permanent: false }] : [];
+    return [
+      // Com uma cidade só, quem entra no site vai direto para ela.
+      ...(ONLY_CITY ? [{ source: '/', destination: `/${ONLY_CITY}`, permanent: false }] : []),
+      // Login único: os endereços antigos /entrar/cidade e /entrar/barbearia vão para /entrar (mantém o ?volta=).
+      { source: '/entrar/:area(cidade|barbearia)', destination: '/entrar', permanent: true },
+    ];
   },
   async headers() {
     return [

@@ -75,12 +75,7 @@ Os dados das outras cidades continuam no banco. Para voltar a ter várias cidade
 
 ## Logins
 
-Cada painel tem a sua entrada. O botão **Entrar** no topo do guia leva para a escolha:
-
-| Entrada | Quem entra |
-|---|---|
-| `/entrar/cidade` | Admin geral e admin da cidade |
-| `/entrar/barbearia` | Dono da barbearia |
+Existe uma entrada só: `/entrar` (botão **Entrar** no topo do guia). A pessoa digita login e senha e o site leva cada conta para o seu painel: admin geral e admin da cidade vão para `/painel`, dono de barbearia vai para `/admin`. Os endereços antigos `/entrar/cidade` e `/entrar/barbearia` continuam funcionando e levam para `/entrar`.
 
 Contas de teste, todas com a senha **`1234`** (desligue com `TEST_ACCOUNTS=0`):
 
@@ -105,6 +100,7 @@ Logins de exemplo criados pelo seed (**troque as senhas**): `admin@cidade10.com`
 | `/foz-do-iguacu/barbearia-navalha-de-ouro/agendar` | Agendamento online |
 | `/meu-horario?codigo=XXXX` | Cliente consulta, confirma ou cancela o horário |
 | `/cadastre-seu-negocio` | Pedido de cadastro de um comércio |
+| `/entrar` | Login único (cidade, barbearia e admin geral) |
 | `/painel` | Painel do Cidade 10: comércios, pedidos, acessos e cidades |
 | `/admin` | Painel da barbearia: agenda, lembretes, clientes, fidelidade, financeiro e configurações |
 

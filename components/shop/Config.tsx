@@ -82,7 +82,7 @@ function ShopSettings() {
           <button className="btn" onClick={() => setPw(true)}>Alterar senha</button>
         </div>
       </div>
-      {pw && <PasswordModal onClose={() => setPw(false)} onDone={() => { location.href = '/entrar/barbearia'; }} />}
+      {pw && <PasswordModal onClose={() => setPw(false)} onDone={() => { location.href = '/entrar'; }} />}
     </div>
   );
 }

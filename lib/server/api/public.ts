@@ -66,7 +66,7 @@ const cookie = (value: string, maxAge: number) =>
 /* ------------------------------ Login ------------------------------ */
 
 route('POST', '/api/auth/login', async ({ body, ip, setCookies }) => {
-  const { token, user } = await login(body.email, body.password, ip, typeof body.area === 'string' ? body.area : undefined);
+  const { token, user } = await login(body.email, body.password, ip);
   setCookies.push(cookie(token, 60 * 60 * 24 * SESSION_DAYS));
   return { role: user.role, redirect: user.role === 'shop' ? '/admin' : '/painel' };
 });

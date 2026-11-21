@@ -4,24 +4,10 @@
     radial-gradient(55% 70% at 85% 0%, rgba(77, 183, 254, 0.28), transparent 65%),
     linear-gradient(160deg, #2b3a66, #3a4f8f 60%, #2e3f6e);
 }
-.login-page.area-barbearia { --accent: #384f95; }
 .login-page .box { background: #fff; border-radius: 10px; padding: 34px 30px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(10, 20, 50, 0.35); }
-.login-page .box.wide { max-width: 500px; }
 .login-page .box .logo { justify-content: center; width: 100%; margin-bottom: 16px; color: var(--title); }
-.login-page .badge { display: flex; width: fit-content; margin: 0 auto 12px; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 30px;
-  background: var(--sky); color: #fff; font-weight: 600; font-size: 12.5px; box-shadow: 0 0 0 4px rgba(77, 183, 254, 0.2); }
 .login-page .box h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
 .login-page .box p.sub { text-align: center; color: var(--muted); font-size: 14px; margin-bottom: 22px; }
 .login-page .box .form { margin-top: 0; }
 .login-page .err { background: #fff1f5; color: #c2185b; border: 1px solid #fbc6d8; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
 .login-page .back { display: block; text-align: center; margin-top: 16px; font-size: 14px; color: var(--muted); }
-.login-page .back a { color: var(--sky-2); font-weight: 600; }
-.login-page .choices { display: grid; gap: 12px; }
-.login-page .choice { display: flex; gap: 16px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 10px; color: var(--title);
-  transition: border-color .2s, box-shadow .2s; }
-.login-page .choice:hover { border-color: var(--sky); box-shadow: var(--shadow); }
-.login-page .choice .ico { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--c);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 22%, transparent); }
-.login-page .choice b { display: block; font-family: var(--head); font-size: 16px; margin-bottom: 2px; }
-.login-page .choice small { color: var(--muted); font-size: 13px; line-height: 1.4; display: block; }
-.login-page .choice .go { margin-left: auto; color: var(--sky); }

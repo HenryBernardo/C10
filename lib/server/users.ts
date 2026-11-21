@@ -11,12 +11,6 @@ const LOGIN_WINDOW = 15 * 60 * 1000;
 
 export const ROLES: Record<Role, string> = { super: 'Admin geral', city: 'Admin da cidade', shop: 'Dono do comércio' };
 
-/** Entradas de login: cada uma só aceita os tipos de usuário do seu painel. */
-export const LOGIN_AREAS: Record<string, { roles: Role[]; wrong: string }> = {
-  cidade: { roles: ['super', 'city'], wrong: 'Esta conta é de uma barbearia. Use a entrada das barbearias.' },
-  barbearia: { roles: ['shop'], wrong: 'Esta conta é de administrador do Cidade 10. Use a entrada da cidade.' },
-};
-
 const USER_FIELDS = { id: true, name: true, email: true, role: true, city_id: true, business_id: true } as const;
 
 export async function userFromToken(token: string | undefined): Promise<SessionUser | null> {
@@ -29,7 +23,7 @@ export async function userFromToken(token: string | undefined): Promise<SessionU
 }
 
 /** Login com limite de tentativas erradas: 5 por e-mail+IP e 30 por IP a cada 15 minutos. */
-export async function login(emailRaw: unknown, password: unknown, ip: string, area?: string) {
+export async function login(emailRaw: unknown, password: unknown, ip: string) {
   const email = String(emailRaw ?? '').trim().toLowerCase();
   const byEmail = `login:${ip}:${email}`;
   const byIp = `login:${ip}`;
@@ -47,8 +41,6 @@ export async function login(emailRaw: unknown, password: unknown, ip: string, ar
   }
   await reset(byEmail);
   const role = user.role as Role;
-  const entry = area ? LOGIN_AREAS[area] : undefined;
-  if (entry && !entry.roles.includes(role)) throw new HttpError(403, entry.wrong);
   if (!(await inActiveCity(user))) throw new HttpError(403, 'Esta conta é de uma cidade que não está no ar no momento.');
 
   await db().session.deleteMany({ where: { expires_at: { lte: new Date() } } });

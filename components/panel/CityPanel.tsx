@@ -42,7 +42,7 @@ export function CityPanel() {
   const [cityId, setCityIdState] = useState<number | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
   const [refresh, setRefresh] = useState(0);
-  const goLogin = () => '/entrar/cidade?volta=/painel';
+  const goLogin = () => '/entrar?volta=/painel';
   const onError = useErrorHandler(goLogin);
   const reload = () => setRefresh((n) => n + 1);
 
@@ -93,7 +93,7 @@ export function CityPanel() {
         <div className="side-foot">
           <a className="btn ghost sm block" href={city ? `/${city.slug}` : '/'} target="_blank">Ver página da cidade</a>
           <button className="btn ghost sm block" onClick={() => setModal({ kind: 'password' })}>Minha senha</button>
-          <button className="btn ghost sm block" onClick={async () => { await api('/api/auth/logout', { method: 'POST' }); location.href = '/entrar/cidade'; }}>Sair</button>
+          <button className="btn ghost sm block" onClick={async () => { await api('/api/auth/logout', { method: 'POST' }); location.href = '/entrar'; }}>Sair</button>
           <div className="small muted" style={{ padding: '4px 6px' }}>{ctx.user.name} · {ctx.user.role_label}</div>
         </div>
       </aside>
@@ -465,7 +465,7 @@ function UserModal({ ctx, city, isSuper, preset, onClose, onCreated, onError }: 
 
 /** Dados de acesso prontos para enviar por WhatsApp. */
 function LoginInfoModal({ name, email, password, role, onClose }: { name: string; email: string; password: string; role: Role; onClose: () => void }) {
-  const text = `Olá ${name.split(' ')[0]}! Seu acesso ao painel do Cidade 10:\n${location.origin}/entrar/${role === 'shop' ? 'barbearia' : 'cidade'}\nE-mail: ${email}\nSenha: ${password}\nTroque a senha no primeiro acesso.`;
+  const text = `Olá ${name.split(' ')[0]}! Seu acesso ao painel do Cidade 10:\n${location.origin}/entrar\nE-mail: ${email}\nSenha: ${password}\nTroque a senha no primeiro acesso.`;
   return (
     <Modal onClose={onClose}>
       <h3>Acesso criado ✓</h3>
