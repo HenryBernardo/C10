@@ -31,21 +31,19 @@ async function Content({ searchParams }: Pick<PageProps<'/cadastre-seu-negocio'>
 
   return (
     <Shell city={current}>
-      <section className="hero" style={{ paddingBottom: 40 }}>
-        <div className="container">
-          <span className="chip"><Icon name="store" size={14} /> Para negócios</span>
-          <h1>Seu negócio<br /><span className="grad">no Cidade 10.</span></h1>
-          <p className="lead">Apareça para quem está procurando na sua cidade e receba clientes pelo WhatsApp.</p>
-        </div>
-      </section>
-      <main className="container narrow" style={{ paddingBottom: 72 }}>
+      <main className="container page">
         <div className="signup">
-          <ul className="perks">
-            <li><span className="n"><Icon name="store" size={20} /></span><div><b>Página própria</b><span>Endereço, horário, Instagram e “aberto agora” num link fácil de divulgar.</span></div></li>
-            <li><span className="n"><Icon name="chat" size={20} /></span><div><b>Clientes no WhatsApp</b><span>Um toque e o cliente já está falando com você.</span></div></li>
-            <li><span className="n"><Icon name="calendar" size={20} /></span><div><b>Agenda online</b><span>Para barbearias e salões: agendamento 24h, lembretes e controle financeiro.</span></div></li>
-            <li><span className="n"><Icon name="search" size={20} /></span><div><b>Encontrado no Google</b><span>Páginas feitas para aparecer em buscas como “barbearia em {current?.name || 'Foz do Iguaçu'}”.</span></div></li>
-          </ul>
+          <div>
+            <h1 className="listing-title big">Seu negócio no Cidade 10</h1>
+            <p className="lead-dark">Apareça para quem está procurando na sua cidade e receba clientes pelo WhatsApp.</p>
+
+            <ul className="perks">
+              <li><span className="n"><Icon name="store" size={20} /></span><div><b>Página própria</b><span>Endereço, horário, Instagram e “aberto agora” num link fácil de divulgar.</span></div></li>
+              <li><span className="n"><Icon name="chat" size={20} /></span><div><b>Clientes no WhatsApp</b><span>Um toque e o cliente já está falando com você.</span></div></li>
+              <li><span className="n"><Icon name="calendar" size={20} /></span><div><b>Agenda online</b><span>Para barbearias e salões: agendamento 24h, lembretes e controle financeiro.</span></div></li>
+              <li><span className="n"><Icon name="search" size={20} /></span><div><b>Encontrado no Google</b><span>Páginas feitas para aparecer em buscas como “barbearia em {current?.name || 'Foz do Iguaçu'}”.</span></div></li>
+            </ul>
+          </div>
           {sent ? (
             <div className="panel success">
               <div className="check"><Icon name="check" size={30} /></div>
@@ -74,7 +72,7 @@ async function Content({ searchParams }: Pick<PageProps<'/cadastre-seu-negocio'>
                 <label>WhatsApp<input name="phone" required inputMode="tel" autoComplete="tel" placeholder="(45) 99999-9999" maxLength={20} /></label>
               </div>
               <label>Mensagem (opcional)<textarea name="message" rows={3} maxLength={500} placeholder="Ex.: quero agenda online para minha barbearia" /></label>
-              <button className="btn btn-navy btn-lg">Enviar cadastro <Icon name="arrow" size={16} /></button>
+              <button className="btn btn-brand btn-lg">Enviar cadastro <Icon name="arrow" size={16} /></button>
             </form>
           )}
         </div>

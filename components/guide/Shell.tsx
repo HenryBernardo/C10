@@ -1,72 +1,114 @@
 import 'server-only';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { getCities } from '@/lib/server/c10';
+import { getCities, getCity, getCityCategories } from '@/lib/server/c10';
 import { Icon } from '@/components/Icon';
 import { ONLY_CITY } from '@/lib/cities';
 import type { City } from '@/lib/types';
 
-function Logo() {
-  return <><img src="/img/c10.svg" alt="" width={30} height={30} /><span>Cidade<b>10</b></span></>;
+export function Logo() {
+  return <><img src="/img/c10.svg" alt="" width={32} height={32} /><span>Cidade<b>10</b></span></>;
 }
 
-/** Topo, rodapé e barra fixa do celular, em volta do conteúdo de cada página do guia. */
-export async function Shell({ city, children, mobileBar }: { city?: City | null; children: ReactNode; mobileBar?: ReactNode }) {
-  const cities = await getCities();
-  const home = city ? `/${city.slug}` : ONLY_CITY ? `/${ONLY_CITY}` : '/';
-  const signup = `/cadastre-seu-negocio${city ? `?cidade=${city.slug}` : ''}`;
+type Search = { q?: string; category?: string };
+
+/**
+ * Topo, rodapé e barra de abas do celular em volta de cada página do guia.
+ * - `search`: valores atuais da busca (mostra a busca grande no topo).
+ * - `subnav`: faixa que fica presa logo abaixo do topo (ex.: categorias).
+ * - `mobileBar`: barra fixa no rodapé do celular (troca a barra de abas).
+ */
+export async function Shell({ city, children, mobileBar, search, subnav }: {
+  city?: City | null; children: ReactNode; mobileBar?: ReactNode; search?: Search; subnav?: ReactNode;
+}) {
+  const [cities, searchCity] = await Promise.all([getCities(), city ? city : ONLY_CITY ? getCity(ONLY_CITY) : null]);
+  const cats = searchCity ? await getCityCategories(searchCity.id) : [];
+  const home = searchCity ? `/${searchCity.slug}` : '/';
+  const signup = `/cadastre-seu-negocio${searchCity && !ONLY_CITY ? `?cidade=${searchCity.slug}` : ''}`;
+
   return (
-    <div className={mobileBar ? 'has-mobile-bar' : undefined}>
-      <header className="topbar">
+    <div className="site">
+      <header className={`topbar ${search ? 'topbar-big' : ''}`}>
         <div className="topbar-inner">
           <Link href={home} className="logo" aria-label="Cidade 10 — início"><Logo /></Link>
-          <Link href={`${home}#lista`} className="topbar-search" aria-label="Buscar comércios"><Icon name="search" size={16} /></Link>
-          {city && <span className="city-pill"><Icon name="pin" size={14} />{city.name}</span>}
-          <div className="spacer" />
-          <nav className="topbar-nav hide-sm">
-            <Link href={home}>Início</Link>
-            <Link href={`${home}#lista`}>Comércios</Link>
-            <Link href="/meu-horario">Meu horário</Link>
-          </nav>
-          {!ONLY_CITY && (
-            <details className="city-switch">
-              <summary>Cidades <Icon name="chevron" size={16} /></summary>
+
+          {searchCity && (
+            // A busca sempre vai para a página da cidade; se escolher uma categoria, ela redireciona.
+            <form className="search-pill" action={`/${searchCity.slug}`} method="get" role="search">
+              <label className="sp-seg sp-what">
+                <span className="sp-label">O que você procura?</span>
+                <input name="q" defaultValue={search?.q ?? ''} placeholder={`Buscar em ${searchCity.name}`} aria-label="Buscar" />
+              </label>
+              <span className="sp-div" />
+              <label className="sp-seg sp-cat">
+                <span className="sp-label">Categoria</span>
+                <select name="categoria" defaultValue={search?.category ?? ''} aria-label="Categoria">
+                  <option value="">Todas</option>
+                  {cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                </select>
+              </label>
+              <button className="sp-go" aria-label="Buscar"><Icon name="search" size={16} /><span>Buscar</span></button>
+            </form>
+          )}
+
+          <div className="top-right">
+            <Link href={signup} className="top-link hide-sm">Anuncie seu negócio</Link>
+            {!ONLY_CITY && (
+              <details className="menu-wrap">
+                <summary className="top-icon" aria-label="Trocar de cidade"><Icon name="globe" size={17} /></summary>
+                <div className="menu">
+                  {cities.map((c) => <Link key={c.id} href={`/${c.slug}`}>{c.name}<span className="uf">{c.state}</span></Link>)}
+                </div>
+              </details>
+            )}
+            <details className="menu-wrap">
+              <summary className="user-pill" aria-label="Menu"><Icon name="menu" size={16} /><span className="user-ava"><Icon name="user" size={16} /></span></summary>
               <div className="menu">
-                {cities.map((c) => (
-                  <Link key={c.id} href={`/${c.slug}`}><span className="dot" style={{ background: c.color }} />{c.name}<span className="uf">{c.state}</span></Link>
-                ))}
+                <Link href="/entrar"><b>Entrar</b></Link>
+                <Link href="/meu-horario">Meu horário</Link>
+                <hr />
+                <Link href={signup}>Anuncie seu negócio</Link>
+                <Link href={`${home}#lista`}>Todos os comércios</Link>
               </div>
             </details>
-          )}
-          <span className="topbar-div hide-sm" />
-          <Link href="/entrar" className="login-link" aria-label="Entrar no painel"><Icon name="user" size={16} /><span>Entrar</span></Link>
-          <Link href={signup} className="btn btn-sky btn-sm add-btn">Anuncie grátis <Icon name="store" size={15} /></Link>
+          </div>
         </div>
+        {subnav}
       </header>
+
       {children}
+
       <footer className="footer">
         <div className="container footer-inner">
-          <div>
-            <Link href={home} className="logo"><Logo /></Link>
-            <p>O guia do comércio local. Encontre, chame no WhatsApp e agende sem sair de casa.</p>
-          </div>
-          {!ONLY_CITY && <div><h4>Cidades</h4>{cities.map((c) => <Link key={c.id} href={`/${c.slug}`}>{c.name}</Link>)}</div>}
           <div>
             <h4>Para você</h4>
             <Link href={`${home}#lista`}>Todos os comércios</Link>
             <Link href="/meu-horario">Meu horário</Link>
+            {!ONLY_CITY && cities.map((c) => <Link key={c.id} href={`/${c.slug}`}>{c.name}</Link>)}
           </div>
           <div>
             <h4>Para negócios</h4>
-            <Link href="/cadastre-seu-negocio">Cadastre seu negócio</Link>
+            <Link href={signup}>Anuncie seu negócio</Link>
             <Link href="/entrar">Entrar no painel</Link>
           </div>
+          <div>
+            <h4>Cidade 10</h4>
+            <p>O guia do comércio local. Encontre, chame no WhatsApp e agende sem sair de casa.</p>
+          </div>
         </div>
-        <div className="subfooter">
-          <div className="container">© {new Date().getFullYear()} Cidade 10 · Todos os direitos reservados</div>
+        <div className="container subfooter">
+          <span>© {new Date().getFullYear()} Cidade 10</span>
+          {searchCity && <span><Icon name="pin" size={14} /> {searchCity.name} - {searchCity.state}</span>}
         </div>
       </footer>
-      {mobileBar}
+
+      {mobileBar ?? (
+        <nav className="tabbar" aria-label="Navegação">
+          <Link href={home}><Icon name="search" size={22} /><span>Explorar</span></Link>
+          <Link href="/meu-horario"><Icon name="calendar" size={22} /><span>Meu horário</span></Link>
+          <Link href="/entrar"><Icon name="user" size={22} /><span>Entrar</span></Link>
+        </nav>
+      )}
     </div>
   );
 }
@@ -74,13 +116,15 @@ export async function Shell({ city, children, mobileBar }: { city?: City | null;
 /** Esqueleto mostrado enquanto os dados da página carregam. */
 export function ShellSkeleton() {
   return (
-    <div>
+    <div className="site">
       <header className="topbar">
         <div className="topbar-inner">
           <Link href="/" className="logo"><Logo /></Link>
         </div>
       </header>
-      <section className="hero"><div className="container hero-center"><div className="skeleton" /></div></section>
+      <div className="container sk-grid">
+        {Array.from({ length: 8 }, (_, i) => <div key={i}><div className="skeleton" /><div className="skeleton line" /><div className="skeleton line short" /></div>)}
+      </div>
     </div>
   );
 }

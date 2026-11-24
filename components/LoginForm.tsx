@@ -49,16 +49,23 @@ export function LoginForm() {
 
   return (
     <div className="box">
-      <Link href="/" className="logo"><img src="/img/c10.svg" alt="" width={36} height={36} /><span>Cidade<b>10</b></span></Link>
-      <h1>Entrar</h1>
-      <p className="sub">Use o seu login e senha.</p>
-      <form className="form" onSubmit={submit}>
-        {error && <div className="err" role="alert">{error}</div>}
-        <label>E-mail ou login<input name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus /></label>
-        <label>Senha<input name="password" type="password" autoComplete="current-password" required /></label>
-        <button className="btn btn-navy btn-lg" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-      </form>
-      <Link className="back" href="/">← Voltar ao guia</Link>
+      <div className="box-head">
+        <Link href="/" className="box-close" aria-label="Voltar ao guia">×</Link>
+        <b>Entrar</b>
+      </div>
+      <div className="box-body">
+        <Link href="/" className="logo"><img src="/img/c10.svg" alt="" width={32} height={32} /><span>Cidade<b>10</b></span></Link>
+        <h1>Bem-vindo de volta</h1>
+        <form className="form" onSubmit={submit}>
+          {error && <div className="err" role="alert">{error}</div>}
+          <div className="fields">
+            <label><span>E-mail ou login</span><input name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus /></label>
+            <label><span>Senha</span><input name="password" type="password" autoComplete="current-password" required /></label>
+          </div>
+          <button className="btn btn-brand btn-lg" disabled={busy}>{busy ? 'Entrando…' : 'Continuar'}</button>
+        </form>
+        <Link className="back" href="/">← Voltar ao guia</Link>
+      </div>
     </div>
   );
 }
