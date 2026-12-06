@@ -3,6 +3,7 @@ import { db, tx } from '../db';
 import { route } from './router';
 import { createUser, setPassword, cityScope, ROLES } from '../users';
 import { uniqueSlug } from '../c10';
+import { importFromOsm } from '../osm';
 import { ONLY_CITY, cityWhere } from '../../cities';
 import { HttpError, normalizePhone, slugify, str } from '../util';
 import { todayStr, addDays, toDbDate } from '../time';
@@ -67,6 +68,9 @@ route('GET', '/api/panel/businesses', async ({ user, query }) => {
       city_id: cityId,
       ...(q && { OR: [{ name: like }, { neighborhood: like }] }),
       ...(query.get('category') && { category_id: Number(query.get('category')) }),
+      ...(query.get('status') === 'ar' && { active: true }),
+      ...(query.get('status') === 'oculto' && { active: false }),
+      ...(query.get('status') === 'importado' && { active: false, source_ref: { not: null } }),
     },
     include: {
       category: true,
@@ -129,6 +133,21 @@ route('PUT', '/api/panel/businesses/:id', async ({ user, params, body }) => {
   const slug = slugify(data.name) === slugify(current.name) ? current.slug : await uniqueSlug(current.city_id, data.name, current.id);
   await db().business.update({ where: { id: current.id }, data: { ...data, slug } });
   return { ok: true, slug };
+}, 'panel');
+
+/** Põe no ar ou esconde vários comércios de uma vez (ex.: os importados do mapa depois de revisar). */
+route('POST', '/api/panel/businesses/bulk', async ({ user, body }) => {
+  const ids = Array.isArray(body.ids) ? body.ids.map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 1000) : [];
+  if (!ids.length) throw new HttpError(400, 'Selecione ao menos um comércio.');
+  const cityId = await cityScope(user, body.city_id);
+  const r = await db().business.updateMany({ where: { id: { in: ids }, city_id: cityId }, data: { active: !!body.active } });
+  return { updated: r.count };
+}, 'panel');
+
+/** Busca comércios reais da cidade no OpenStreetMap e cadastra os novos, ocultos, para revisar. */
+route('POST', '/api/panel/import-osm', async ({ user, body }) => {
+  const cityId = await cityScope(user, body.city_id);
+  return importFromOsm(cityId);
 }, 'panel');
 
 /* --------------------------- Pedidos de cadastro --------------------------- */

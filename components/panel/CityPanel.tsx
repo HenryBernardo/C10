@@ -208,28 +208,85 @@ function Home({ city, open, onError }: ViewProps) {
 
 /* ------------------------------ Comércios ------------------------------ */
 
+/** O que ainda falta preencher num comércio (para revisar os importados do mapa). */
+function missing(b: Business) {
+  return [!b.phone && 'WhatsApp', !Object.keys(b.hours ?? {}).length && 'horário', !b.address && 'endereço'].filter(Boolean).join(', ');
+}
+
 function Businesses({ ctx, city, open, onError }: ViewProps) {
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   const [cat, setCat] = useState('');
+  const [status, setStatus] = useState('');
+  const [version, setVersion] = useState(0);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState('');
   useEffect(() => { const t = setTimeout(() => setDebounced(q), 250); return () => clearTimeout(t); }, [q]);
-  const list = useData<Business[]>(`/api/panel/businesses?city=${city.id}&q=${encodeURIComponent(debounced)}&category=${cat}`, onError);
+  const list = useData<Business[]>(`/api/panel/businesses?city=${city.id}&q=${encodeURIComponent(debounced)}&category=${cat}&status=${status}&v=${version}`, onError);
+  const refresh = () => { setSelected(new Set()); setVersion((v) => v + 1); };
+  const toggle = (id: number) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const allOn = !!list?.length && list.every((b) => selected.has(b.id));
+
+  async function bulk(active: boolean) {
+    setBusy('bulk');
+    try {
+      const r = await api<{ updated: number }>('/api/panel/businesses/bulk', { method: 'POST', body: { city_id: city.id, ids: [...selected], active } });
+      toast(`${r.updated} ${r.updated === 1 ? 'comércio' : 'comércios'} ${active ? 'no ar' : 'escondidos'}.`, 'success');
+      refresh();
+    } catch (err) { onError(err); }
+    setBusy('');
+  }
+
+  async function importOsm() {
+    if (!confirm(`Buscar comércios de ${city.name} no OpenStreetMap?\n\nOs novos entram OCULTOS, para você revisar e publicar. Quem já foi importado não é repetido. Pode levar até 2 minutos.`)) return;
+    setBusy('osm');
+    try {
+      const r = await api<{ found: number; created: number; byCategory: Record<string, number> }>('/api/panel/import-osm', { method: 'POST', body: { city_id: city.id } });
+      const detail = Object.entries(r.byCategory).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join(' · ');
+      toast(r.created ? `${r.created} comércios novos importados (ocultos). ${detail}` : `Nada novo: os ${r.found} do mapa já estão aqui.`, 'success');
+      setStatus('importado');
+      refresh();
+    } catch (err) { onError(err); }
+    setBusy('');
+  }
 
   return (
     <>
       <div className="page-head"><h1>Comércios</h1><div className="spacer" />
-        <input className="input" placeholder="Buscar por nome ou bairro" style={{ maxWidth: 240 }} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: 190 }} value={cat} onChange={(e) => setCat(e.target.value)}>
+        <input className="input" placeholder="Buscar por nome ou bairro" style={{ maxWidth: 220 }} value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" style={{ maxWidth: 180 }} value={cat} onChange={(e) => setCat(e.target.value)}>
           <option value="">Todas as categorias</option>
           {ctx.categories.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
         </select>
+        <select className="input" style={{ maxWidth: 190 }} value={status} onChange={(e) => { setStatus(e.target.value); setSelected(new Set()); }}>
+          <option value="">Todos</option>
+          <option value="ar">No ar</option>
+          <option value="oculto">Ocultos</option>
+          <option value="importado">Importados do mapa (ocultos)</option>
+        </select>
+        <button className="btn" disabled={!!busy} onClick={importOsm}>{busy === 'osm' ? 'Buscando no mapa…' : '🗺️ Buscar no mapa'}</button>
         <button className="btn primary" onClick={() => open({ kind: 'business', b: {} })}>+ Comércio</button></div>
+      {selected.size > 0 && (
+        <div className="card row wrap" style={{ marginBottom: 12, padding: '10px 14px' }}>
+          <b>{selected.size} {selected.size === 1 ? 'selecionado' : 'selecionados'}</b><div className="spacer" />
+          <button className="btn sm" onClick={() => setSelected(new Set())}>Limpar</button>
+          <button className="btn sm" disabled={!!busy} onClick={() => bulk(false)}>Esconder</button>
+          <button className="btn sm primary" disabled={!!busy} onClick={() => bulk(true)}>Pôr no ar</button>
+        </div>
+      )}
       {!list ? <Spinner /> : list.length ? (
         <div className="table-wrap"><table>
-          <thead><tr><th>Comércio</th><th>Categoria</th><th>Bairro</th><th>Status</th><th>Dono (acesso)</th><th /></tr></thead>
+          <thead><tr>
+            <th style={{ width: 32 }}><input type="checkbox" aria-label="Selecionar todos" checked={allOn}
+              onChange={() => setSelected(allOn ? new Set() : new Set(list.map((b) => b.id)))} /></th>
+            <th>Comércio <span className="muted small">({list.length})</span></th><th>Categoria</th><th>Bairro</th><th>Status</th><th>Dono (acesso)</th><th />
+          </tr></thead>
           <tbody>{list.map((b) => (
             <tr key={b.id} className="click" onClick={() => open({ kind: 'business', b })}>
-              <td><b>{b.name}</b>{b.featured && <> <span className="pill on">★ destaque</span></>}</td>
+              <td onClick={stop}><input type="checkbox" aria-label={`Selecionar ${b.name}`} checked={selected.has(b.id)} onChange={() => toggle(b.id)} /></td>
+              <td><b>{b.name}</b>{b.featured && <> <span className="pill on">★ destaque</span></>}
+                {b.source_ref && <> <span className="pill off" title="Veio do OpenStreetMap">🗺️ mapa</span></>}
+                {missing(b) && <div className="small muted">Falta: {missing(b)}</div>}</td>
               <td>{b.category_icon} {b.category_name}</td>
               <td>{b.neighborhood || '—'}</td>
               <td>{b.active ? <span className="pill on">no ar</span> : <span className="pill off">oculto</span>} {b.booking_enabled && <span className="pill on">📅 agenda</span>}</td>

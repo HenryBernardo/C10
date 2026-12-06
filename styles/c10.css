@@ -409,3 +409,4 @@ h1, h2, h3, h4 { font-family: var(--font); color: var(--ink); font-weight: 700; 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+.footer a.osm-credit { display: inline; padding: 0; text-decoration: underline; }

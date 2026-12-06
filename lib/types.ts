@@ -19,6 +19,8 @@ export interface Business {
   hours: Hours; booking_enabled: boolean; featured: boolean; active: boolean;
   category_name: string; category_slug: string; category_icon: string; category_color: string;
   city_slug?: string; owners?: string | null;
+  /** Origem do cadastro importado (ex.: "osm:node/123"); vazio = cadastrado à mão. */
+  source_ref?: string | null;
 }
 
 export interface SessionUser {

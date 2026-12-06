@@ -63,6 +63,15 @@ O arquivo [lib/cities.ts](lib/cities.ts) tem `ONLY_CITY = 'foz-do-iguacu'`. Enqu
 
 Os dados das outras cidades continuam no banco. Para voltar a ter várias cidades, troque por `ONLY_CITY = null`.
 
+## Comércios reais (importação do OpenStreetMap)
+
+No painel da cidade, em **Comércios → 🗺️ Buscar no mapa**, o site busca no [OpenStreetMap](https://www.openstreetmap.org) (mapa aberto e gratuito) os comércios da cidade: restaurantes, bares, hotéis, mercados, farmácias, lojas, saúde, beleza, serviços etc. O código fica em [lib/server/osm.ts](lib/server/osm.ts).
+
+- Tudo entra **oculto**. Use o filtro **"Importados do mapa (ocultos)"**: cada linha mostra o que falta (WhatsApp, horário, endereço). Clique para completar, ou marque vários e use **Pôr no ar**.
+- Pode buscar de novo quando quiser: quem já foi importado não se repete (a coluna `source_ref` guarda a origem, ex.: `osm:node/123`).
+- Os dados do mapa são © colaboradores do OpenStreetMap (licença ODbL). O crédito fica no rodapé do site e não deve ser removido.
+- Comércios que não estão no mapa entram pelo **+ Comércio** ou pelo formulário **Anuncie seu negócio**.
+
 ## Variáveis de ambiente
 
 | Variável | Para quê |

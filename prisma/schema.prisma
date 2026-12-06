@@ -58,6 +58,8 @@ model Business {
   booking_enabled Boolean   @default(false)
   featured        Boolean   @default(false)
   active          Boolean   @default(true)
+  /// De onde veio o cadastro importado (ex.: "osm:node/123"); vazio = cadastrado à mão
+  source_ref      String?
   created_at      DateTime  @default(now()) @db.Timestamptz(6)
   city            City      @relation(fields: [city_id], references: [id], onDelete: Cascade)
   category        Category  @relation(fields: [category_id], references: [id])
@@ -71,6 +73,7 @@ model Business {
   loyalty_entries LoyaltyEntry[]
 
   @@unique([city_id, slug])
+  @@unique([city_id, source_ref])
   @@index([city_id, category_id], map: "idx_c10_biz_city")
   @@map("c10_businesses")
 }

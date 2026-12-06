@@ -6,3 +6,6 @@ export const POST = handle;
 export const PUT = handle;
 export const PATCH = handle;
 export const DELETE = handle;
+
+// A importação do OpenStreetMap (painel da cidade) pode levar mais de um minuto.
+export const maxDuration = 300;

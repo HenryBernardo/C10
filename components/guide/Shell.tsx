@@ -97,7 +97,7 @@ export async function Shell({ city, children, mobileBar, search, subnav }: {
           </div>
         </div>
         <div className="container subfooter">
-          <span>© {new Date().getFullYear()} Cidade 10</span>
+          <span>© {new Date().getFullYear()} Cidade 10 · Parte dos dados de comércios: <a className="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores do OpenStreetMap</a></span>
           {searchCity && <span><Icon name="pin" size={14} /> {searchCity.name} - {searchCity.state}</span>}
         </div>
       </footer>
